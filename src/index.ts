@@ -50,7 +50,7 @@ function validasiRentangIPK(ipk: number): boolean {
   if (Number.isNaN(ipk)) {
     return false;
   }
-  // Kondisi majemuk: IPK harus >= 0 DAN <= 4, serta tidak boleh tidak valid (!)
+  // Kondisi Jika IPK harus >= 0 DAN <= 4, serta tidak boleh tidak valid
   if (ipk >= IPK_MINIMAL && ipk <= IPK_MAKSIMAL && !Number.isNaN(ipk)) {
     return true;
   }
@@ -58,15 +58,46 @@ function validasiRentangIPK(ipk: number): boolean {
   return false;
 }
 
-// Fungsi menentukan jenis semester ganjil/genap
-function tentukanJenisSemester(semester: number): string {
-  // Sisa bagi 2 sama dengan 0 berarti semester genap
-  if (semester % 2 === 0) {
-    return "Genap";
+// Fungsi Memvalidasi rentang Semester 1 - 8
+function validasiSemester(semester: number): boolean {
+  // Jika bukan angka (NaN), IPK tidak valid
+  if (Number.isNaN(semester)){
+    return false;
   }
-  // Selain itu semester ganjil
-  return "Ganjil";
+  // Kondisi Jika Semester harus >= 1 DAN <= 8
+  if (Number.isInteger(semester) && semester >= 1 && semester <= BATAS_SEMESTER) {
+    return true;
+  }
+  // Di luar rentang berarti tidak valid
+  return false;
 }
+
+// Fungsi Membulatkan IPK
+function bulatkanIPK(ipk: number): number {
+  return Math.round(ipk * 100) / 100;
+}
+
+// Fungsi Konversi Angka
+function konversiAngka(teks: string): number {
+  // Kondisi Jika Inputan Kosong
+  if (apakahKosong(teks)) {
+    return NaN; 
+  }
+
+  // Mengubah , menjadi . jika inputnya memakai ,
+  return Number(teks.replace(",", "."));
+}
+
+// Fungsi menentukan jenis semester ganjil/genap
+// function tentukanJenisSemester(semester: number): string {
+//   // Sisa bagi 2 sama dengan 0 berarti semester genap
+//   if (semester % 2 === 0) {
+//     return "Genap";
+//   }
+//   // Selain itu semester ganjil
+//   return "Ganjil";
+// }
+
 
 
 // =====================================================================
@@ -75,9 +106,58 @@ function tentukanJenisSemester(semester: number): string {
 
 // Create: menambah data mahasiswa baru ke dalam array
 function tambahMahasiswa(data: Mahasiswa[]): void {
-  // TODO Progress 3: input NIM, cek duplikat, input data, validasi, lalu push ke array
+  console.log("\n --- Tambah Mahasiswa Baru ---");
 
-  console.log("[Tambah Mahasiswa] Fitur ini akan dikerjakan pada Progress 3.");
+  // Input NIM
+  const nim: string = bacaInput("Masukkan NIM : ");
+
+  // Cek NIM Di Array Apakah Sudah Ada (Menghindari Duplicate)
+  const cekNIM: Mahasiswa | undefined = data.find((mahasiswa) => mahasiswa.nim === nim);
+
+  // Kondisi Jika NIM Ada Di Array Mahasiswa (Duplicate)
+  if (cekNIM !== undefined) { // undefined = yang belum memiliki nilai // null = nilai yang di sengaja null oleh pembuat
+    console.log("NIM Sudah Terdaftar. Data Tidak Ditambahkan!");
+
+  // Kondisi Jika NIM Tidak Ada Di Array Mahasiswa (Tidak Duplicate)
+  } else {
+    // Input Nama, Prodi, Semester Dan IPK
+    const nama: string = bacaInput("Masukkan Nama : ");
+    const prodi: string = bacaInput("Masukkan Prodi : ");
+    const semesterString: string = bacaInput("Masukkan Semester (1 - " + BATAS_SEMESTER + ") : ");
+    const ipkString: string = bacaInput("Masukkan IPK (0,00 - 4,00) : ");
+
+    // Convert String ke Number (Semester Dan IPK)
+    const semester: number = konversiAngka(semesterString);
+    const ipk: number = konversiAngka(ipkString);
+
+    // Cek Kondisi Data Valid Menggunakan boolean (Default: False)
+    let dataValid: boolean = false;
+
+    // Pengecekan Apakah Input Kosong / Tidak Sesuai
+    if (!apakahKosong(nim) && !apakahKosong(nama) && !apakahKosong(prodi)){
+      if (validasiSemester(semester) && validasiRentangIPK(ipk)){
+        dataValid = true;
+      }
+    }
+
+    // Kondisi Jika Data Valid (True)
+    if (dataValid === true){
+      const newData: Mahasiswa = {
+        nim: nim,
+        nama: nama,
+        prodi: prodi,
+        semester: semester,
+        ipk: bulatkanIPK(ipk)
+      };  
+
+      data.push(newData);
+      console.log("Data Mahasiswa Berhasil Ditambahkan.");
+     
+    // Kondisi Jika Data Tidak Valid (False)
+    } else {
+      console.log("Kesalahan Pada: data tidak boleh kosong / semester harus angka 1 - " + BATAS_SEMESTER + " / dan IPK harus angka 0,00 - 4,00.");
+    }
+  }
 }
 
 // Read: menampilkan seluruh data dan detail mahasiswa
@@ -107,7 +187,6 @@ function cariMahasiswa(data: Mahasiswa[]): void {
 
   console.log("[Cari Mahasiswa] Fitur ini akan dikerjakan pada Progress 6.");
 }
-
 
 
 
