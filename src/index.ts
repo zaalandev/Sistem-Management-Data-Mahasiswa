@@ -162,9 +162,35 @@ function tambahMahasiswa(data: Mahasiswa[]): void {
 
 // Read: menampilkan seluruh data dan detail mahasiswa
 function tampilMahasiswa(data: Mahasiswa[]): void {
-  // TODO Progress 4: cek array kosong, tampilkan semua data, lalu detail berdasarkan NIM
+console.log("\n--- Daftar Mahasiswa ---");
 
-  console.log("[Tampilkan Mahasiswa] Fitur ini akan dikerjakan pada Progress 4.");
+ if(data.length === 0) {
+    console.log("Belum ada data mahasiswa.")
+    return;
+ }
+
+ for (let indeks: number = 0; indeks < data.length; indeks += 1) {
+    const m: Mahasiswa | undefined = data[indeks];
+
+ if (m !== undefined) {
+    console.log(
+        (indeks + 1) + ". " + m.nim + " | " + m.nama + " | " + m.prodi +
+         " | Semester: " + formatSemester(m.semester) + " | IPK: " + m.ipk.toFixed(2)
+    );
+  }
+}
+
+const nimDicari: string  = bacaInput ("\nMasukkan NIM mahasiswa  yang ingin dilihat detailnya: ");
+
+const ditemukan: Mahasiswa | undefined = data.find( (m) => m.nim === nimDicari);
+
+if (ditemukan === undefined) {
+    console.log("Data tidak tersedia.");
+} else {
+    console.log("\n--- Detail Mahasiswa ---");
+    cetakDetail(ditemukan);
+    console.log("Sisa Semester : " + hitungSisaSemester(ditemukan.semester) + " semester menuju batas normal");
+}
 }
 
 // Update: mengubah data mahasiswa berdasarkan NIM
