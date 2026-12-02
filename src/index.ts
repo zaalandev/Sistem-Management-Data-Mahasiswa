@@ -4,6 +4,7 @@
 // =====================================================================
 
 // Mengimpor library readline-sync agar input pengguna dibaca secara sinkron (sync)
+import { log } from "node:console";
 import * as readlineSync from "readline-sync";
 
 // =====================================================================
@@ -89,14 +90,27 @@ function konversiAngka(teks: string): number {
 }
 
 // Fungsi menentukan jenis semester ganjil/genap
-// function tentukanJenisSemester(semester: number): string {
-//   // Sisa bagi 2 sama dengan 0 berarti semester genap
-//   if (semester % 2 === 0) {
-//     return "Genap";
-//   }
-//   // Selain itu semester ganjil
-//   return "Ganjil";
-// }
+function tentukanJenisSemester(semester: number): string {
+  // Sisa bagi 2 sama dengan 0 berarti semester genap
+  if (semester % 2 === 0) {
+    return "Genap";
+  }
+  // Selain itu semester ganjil
+  return "Ganjil";
+}
+
+
+function formatSemester(semester: number): string {
+  return semester + " ( " + tentukanJenisSemester(semester) + " )";
+}
+
+function cetakDetail(mahasiswa: Mahasiswa): void {
+  console.log("NIM      :             " + mahasiswa.nim);
+  console.log("Nama     :             " + mahasiswa.nama);
+  console.log("Prodi    :             " + mahasiswa.prodi);
+  console.log("Semester :             " + formatSemester(mahasiswa.semester));
+  console.log("IPK      :             " + mahasiswa.ipk.toFixed(2)); 
+}
 
 
 
@@ -162,35 +176,34 @@ function tambahMahasiswa(data: Mahasiswa[]): void {
 
 // Read: menampilkan seluruh data dan detail mahasiswa
 function tampilMahasiswa(data: Mahasiswa[]): void {
-console.log("\n--- Daftar Mahasiswa ---");
+  console.log("\n--- Daftar Mahasiswa ---");
 
- if(data.length === 0) {
-    console.log("Belum ada data mahasiswa.")
-    return;
- }
-
- for (let indeks: number = 0; indeks < data.length; indeks += 1) {
-    const m: Mahasiswa | undefined = data[indeks];
-
- if (m !== undefined) {
-    console.log(
-        (indeks + 1) + ". " + m.nim + " | " + m.nama + " | " + m.prodi +
-         " | Semester: " + formatSemester(m.semester) + " | IPK: " + m.ipk.toFixed(2)
-    );
+  // Validasi Jika Data Didalam Array = kosong (Belum Ditambah Data mahasiswa)
+  if(data.length === 0) {
+      console.log("Belum ada data mahasiswa.")
+      return;
   }
-}
 
-const nimDicari: string  = bacaInput ("\nMasukkan NIM mahasiswa  yang ingin dilihat detailnya: ");
+  for (let indeks: number = 0; indeks < data.length; indeks += 1) {
+      const mahasiswa: Mahasiswa | undefined = data[indeks];
 
-const ditemukan: Mahasiswa | undefined = data.find( (m) => m.nim === nimDicari);
+  if (mahasiswa !== undefined) {
+      console.log(
+        (indeks + 1) + ". " + mahasiswa.nim + " | " + mahasiswa.nama + " | " + mahasiswa.prodi + " | Semester: " + formatSemester(mahasiswa.semester) + " | IPK: " + mahasiswa.ipk.toFixed(2)
+      );
+    }
+  }
 
-if (ditemukan === undefined) {
-    console.log("Data tidak tersedia.");
-} else {
-    console.log("\n--- Detail Mahasiswa ---");
-    cetakDetail(ditemukan);
-    console.log("Sisa Semester : " + hitungSisaSemester(ditemukan.semester) + " semester menuju batas normal");
-}
+  const nimDicari: string  = bacaInput ("\nMasukkan NIM mahasiswa yang ingin dilihat detailnya: ");
+
+  const ditemukan: Mahasiswa | undefined = data.find((mahasiswa) => mahasiswa.nim === nimDicari);
+
+  if (ditemukan !== undefined) {
+      console.log("\n--- Detail Mahasiswa ---");
+      cetakDetail(ditemukan);
+  } else {
+      console.log("Data Tidak Tersedia.");
+  }
 }
 
 // Update: mengubah data mahasiswa berdasarkan NIM
