@@ -208,9 +208,68 @@ function tampilMahasiswa(data: Mahasiswa[]): void {
 
 // Update: mengubah data mahasiswa berdasarkan NIM
 function ubahMahasiswa(data: Mahasiswa[]): void {
-  // TODO Progress 5: cari NIM, tampilkan data lama, input data baru, validasi, ganti data
+  console.log("\n--- Ubah Data Mahasiswa ---");
 
-  console.log("[Ubah Data Mahasiswa] Fitur ini akan dikerjakan pada Progress 5.");
+  // Input NIM mahasiswa yang ingin diubah
+  const nim: string = bacaInput("Masukkan NIM mahasiswa yang ingin diubah: ");
+
+  // Cari NIM di dalam array (findIndex), hasil -1 berarti tidak ada
+  const indeks: number = data.findIndex((mahasiswa) => mahasiswa.nim === nim);
+
+  // Mengambil data lama berdasarkan indeks (bisa undefined menurut TypeScript)
+  const lama: Mahasiswa | undefined = data[indeks];
+
+  // NIM ditemukan? Tidak -> pesan lalu kembali ke menu utama
+  if (indeks === -1 || lama === undefined) {
+    console.log("Data mahasiswa tidak ditemukan.");
+    return;
+  }
+
+  // Ya -> tampilkan data mahasiswa yang lama
+  console.log("\nData lama:");
+  cetakDetail(lama);
+
+  // Input informasi baru (Enter = pertahankan data lama)
+  console.log("\nMasukkan data baru (tekan Enter untuk mempertahankan data lama)");
+  const inputNama: string = bacaInput("Nama baru          : ");
+  const inputProdi: string = bacaInput("Program studi baru: ");
+  const inputSemester: string = bacaInput("Semester baru (1-" + BATAS_SEMESTER + "): ");
+  const inputIpk: string = bacaInput("IPK baru (0,00-4,00): ");
+
+  // Awalnya semua nilai baru = nilai lama; diganti hanya jika pengguna mengisi
+  let namaBaru: string = lama.nama;
+  let prodiBaru: string = lama.prodi;
+  let semesterBaru: number = lama.semester;
+  let ipkBaru: number = lama.ipk;
+
+  if (inputNama !== "") {
+    namaBaru = inputNama;
+  }
+  if (inputProdi !== "") {
+    prodiBaru = inputProdi;
+  }
+  if (inputSemester !== "") {
+    semesterBaru = konversiAngka(inputSemester);
+  }
+  if (inputIpk !== "") {
+    ipkBaru = konversiAngka(inputIpk);
+  }
+
+  // Semua input baru valid?
+  if (validasiSemester(semesterBaru) && validasiRentangIPK(ipkBaru)) {
+    // Ya -> ganti informasi lama dengan informasi baru pada array (NIM tetap)
+    data[indeks] = {
+      nim: lama.nim,
+      nama: namaBaru,
+      prodi: prodiBaru,
+      semester: semesterBaru,
+      ipk: bulatkanIPK(ipkBaru),
+    };
+    console.log("Data mahasiswa berhasil diperbarui.");
+  } else {
+    // Tidak -> pesan kesalahan validasi, data tidak diubah
+    console.log("Kesalahan validasi: semester harus angka 1-" + BATAS_SEMESTER + " dan IPK harus angka 0,00 - 4,00. Data tidak diubah.");
+  }
 }
 
 // Delete: menghapus data mahasiswa berdasarkan NIM dengan konfirmasi
