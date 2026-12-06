@@ -310,9 +310,48 @@ function hapusMahasiswa(data: Mahasiswa[]): void {
 
 // Search: mencari mahasiswa berdasarkan kata kunci dan filter
 function cariMahasiswa(data: Mahasiswa[]): void {
-  // TODO Progress 6: input kata kunci + filter, perulangan, tampilkan hasil dan jumlahnya
+  console.log("\n--- Cari Mahasiswa ---");
 
-  console.log("[Cari Mahasiswa] Fitur ini akan dikerjakan pada Progress 6.");
+  // Input kata kunci (NIM atau nama mahasiswa)
+  const kataKunciAsli: string = bacaInput("Masukkan kata kunci (NIM atau nama): ");
+
+  // Input filter program studi atau semester (boleh dikosongkan)
+  const filterAsli: string = bacaInput("Filter program studi atau semester (Enter = tanpa filter): ");
+
+  // Persiapan: huruf kecil semua agar tidak membedakan huruf besar/kecil, dan hasil = []
+  const kataKunci: string = kataKunciAsli.toLowerCase();
+  const filter: string = filterAsli.toLowerCase();
+  const hasil: Mahasiswa[] = [];
+
+  // Perulangan forEach: memeriksa setiap elemen array
+  data.forEach((mahasiswa) => {
+    // NIM atau nama mengandung kata kunci
+    const cocokKataKunci: boolean =
+      mahasiswa.nim.toLowerCase().includes(kataKunci) || mahasiswa.nama.toLowerCase().includes(kataKunci);
+
+    // Sesuai filter: kosong (tanpa filter), atau prodi mengandung filter, atau semester sama
+    const cocokFilter: boolean =
+      filter === "" || mahasiswa.prodi.toLowerCase().includes(filter) || String(mahasiswa.semester) === filter;
+
+    // NIM atau nama mengandung kata kunci DAN sesuai filter?
+    if (cocokKataKunci && cocokFilter) {
+      hasil.push(mahasiswa);
+    }
+  });
+
+  // hasil.length > 0 ?
+  if (hasil.length > 0) {
+    // Ya -> tampilkan data hasil pencarian dan jumlahnya
+    console.log("\nDitemukan " + hasil.length + " data mahasiswa:");
+    hasil.forEach((mahasiswa, indeks) => {
+      console.log("\n" + (indeks + 1) + ".");
+      cetakDetail(mahasiswa);
+    });
+    console.log("\nJumlah hasil pencarian: " + hasil.length);
+  } else {
+    // Tidak -> pesan data tidak tersedia
+    console.log("Data mahasiswa tidak tersedia.");
+  }
 }
 
 
