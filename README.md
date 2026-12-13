@@ -1,5 +1,13 @@
 Sistem Management Data Mahasiswa
 
+Cara Menjalankan Program :
+
+1. install semua npm
+npm install 
+
+2. cara menjalankan aplikasi
+npm run start
+
 Anggota Kelompok:
 - Zaalan Nayaka Putra Lanang (263140701111006)
 - Mohammad Axel Linggar Alif Khan (263140701111014)
